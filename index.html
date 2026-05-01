@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>¿Quién Quiere Ser Adoctrinado? 🎯 El Desafío Domi-Pepi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:   #010d3f;
+      --blue:   #0379d1;
+      --gold:   #ffd649;
+      --red:    #ef4444;
+      --green:  #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--navy);
+      color: white;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .sg { font-family: 'Space Grotesk', sans-serif; }
+
+    /* ── Screens ── */
+    .screen { display: none; }
+    .screen.active { display: flex; }
+
+    /* ── Backgrounds ── */
+    .bg-main {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(3,121,209,0.30) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(255,214,73,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 60% at 10% 80%,  rgba(3,121,209,0.12) 0%, transparent 55%),
+        #010d3f;
+    }
+    .grid-lines {
+      background-image:
+        repeating-linear-gradient(0deg,  transparent, transparent 64px, rgba(3,121,209,0.06) 64px, rgba(3,121,209,0.06) 65px),
+        repeating-linear-gradient(90deg, transparent, transparent 64px, rgba(3,121,209,0.06) 64px, rgba(3,121,209,0.06) 65px);
+    }
+
+    /* ── Glass panels ── */
+    .glass {
+      background: rgba(1,13,63,0.68);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(3,121,209,0.30);
+    }
+    .glass-gold {
+      background: rgba(1,13,63,0.68);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,214,73,0.40);
+    }
+    .glow-blue { box-shadow: 0 0 28px rgba(3,121,209,0.40); }
+    .glow-gold { box-shadow: 0 0 36px rgba(255,214,73,0.50); }
+
+    /* ── Hex decorative shape ── */
+    .hex-shape { clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0% 50%); }
+
+    /* ── Cut-corner answer buttons ── */
+    .ans-btn {
+      position: relative;
+      width: 100%;
+      min-height: 90px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      transition: transform 0.18s, filter 0.18s;
+    }
+    .ans-btn:hover:not(:disabled) { transform: scale(1.025); filter: brightness(1.08); }
+    .ans-btn:disabled { cursor: not-allowed; }
+
+    .ans-bg {
+      position: absolute; inset: 0;
+      clip-path: polygon(18px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 18px);
+      background: linear-gradient(135deg, rgba(3,121,209,0.22) 0%, rgba(1,13,63,0.6) 100%);
+      border: 1.5px solid rgba(3,121,209,0.35);
+      transition: all 0.25s;
+    }
+    .ans-btn:hover:not(:disabled) .ans-bg {
+      background: linear-gradient(135deg, rgba(3,121,209,0.55) 0%, rgba(1,13,63,0.8) 100%);
+      border-color: rgba(3,121,209,0.80);
+      box-shadow: 0 0 20px rgba(3,121,209,0.30);
+    }
+    .ans-content {
+      position: relative; z-index: 2;
+      display: flex; align-items: center;
+      height: 100%; min-height: 90px;
+      padding: 16px 28px; gap: 16px;
+    }
+    .ans-letter {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 900; font-size: 1.4rem;
+      color: var(--gold);
+      flex-shrink: 0; width: 36px; text-align: center;
+      text-shadow: 0 0 12px rgba(255,214,73,0.5);
+    }
+    .ans-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: 1.05rem;
+      color: #f1f5f9; text-align: left; line-height: 1.4;
+    }
+
+    /* answer states */
+    .ans-btn.selected .ans-bg {
+      background: linear-gradient(135deg, rgba(255,214,73,0.30) 0%, rgba(1,13,63,0.8) 100%);
+      border-color: var(--gold);
+      box-shadow: 0 0 24px rgba(255,214,73,0.50);
+    }
+    .ans-btn.correct .ans-bg {
+      background: linear-gradient(135deg, rgba(34,197,94,0.35) 0%, rgba(1,13,63,0.8) 100%);
+      border-color: var(--green);
+      box-shadow: 0 0 24px rgba(34,197,94,0.45);
+    }
+    .ans-btn.correct .ans-text { color: #86efac; }
+    .ans-btn.wrong .ans-bg {
+      background: linear-gradient(135deg, rgba(239,68,68,0.35) 0%, rgba(1,13,63,0.8) 100%);
+      border-color: var(--red);
+      box-shadow: 0 0 20px rgba(239,68,68,0.40);
+    }
+    .ans-btn.wrong .ans-text { color: #fca5a5; text-decoration: line-through; }
+    .ans-btn.gone { opacity: 0.08; pointer-events: none; }
+    .ans-btn.hidden-opt { display: none; }
+
+    /* ── Lifeline buttons ── */
+    .ll-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--blue);
+      background: rgba(3,121,209,0.12);
+      cursor: pointer; transition: all 0.25s;
+      flex-shrink: 0;
+    }
+    .ll-btn:hover { box-shadow: 0 0 18px rgba(3,121,209,0.55); background: rgba(3,121,209,0.25); }
+    .ll-btn.gold-border { border-color: var(--gold); background: rgba(255,214,73,0.10); }
+    .ll-btn.gold-border:hover { box-shadow: 0 0 18px rgba(255,214,73,0.50); background: rgba(255,214,73,0.20); }
+    .ll-btn.used { opacity: 0.20; pointer-events: none; filter: grayscale(1); }
+
+    /* ── Timer ── */
+    .timer-ring {
+      width: 52px; height: 52px; border-radius: 50%;
+      border: 3px solid var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 900; font-size: 1.1rem;
+      color: white; transition: all 0.4s; flex-shrink: 0;
+    }
+    .timer-ring.warn   { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(255,214,73,0.4); }
+    .timer-ring.danger { border-color: var(--red);  color: var(--red);  box-shadow: 0 0 12px rgba(239,68,68,0.4); animation: blink .55s infinite alternate; }
+    @keyframes blink { from{opacity:1;} to{opacity:0.4;} }
+
+    /* ── Hearts ── */
+    .heart {
+      font-size: 26px; line-height:1;
+      transition: all 0.35s; display: inline-block;
+      filter: drop-shadow(0 0 6px rgba(239,68,68,0.6));
+    }
+    .heart.lost {
+      filter: grayscale(1) brightness(0.35);
+      transform: scale(0.7);
+    }
+    @keyframes heartBreak {
+      0%  { transform: scale(1.4); }
+      50% { transform: scale(0.8) rotate(-10deg); }
+      100%{ transform: scale(0.7); }
+    }
+    .heart.breaking { animation: heartBreak .45s forwards; }
+
+    /* ── Prize ladder rows ── */
+    .prize-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; border-radius: 6px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px; font-weight: 700; letter-spacing: .05em;
+      transition: all 0.3s;
+    }
+    .prize-row.future { color: rgba(148,163,184,.38); }
+    .prize-row.past   { color: rgba(255,214,73,.6); }
+    .prize-row.now {
+      background: var(--gold); color: var(--navy);
+      transform: scale(1.05);
+      box-shadow: 0 0 22px rgba(255,214,73,.5), inset 0 1px 0 rgba(255,255,255,.2);
+    }
+    .prize-row.milestone-mark { border-left: 3px solid rgba(255,214,73,.5); padding-left: 11px; }
+
+    /* ── Hex solid button ── */
+    .hex-btn {
+      clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0% 50%);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 16px 40px;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 800;
+      font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
+      cursor: pointer; border: none; transition: filter .2s, transform .15s;
+    }
+    .hex-btn:hover { filter: brightness(1.15); transform: scale(1.04); }
+    .hex-btn.primary  { background: var(--blue); color: var(--navy); }
+    .hex-btn.outlined { background: rgba(3,121,209,.12); outline: 2px solid var(--blue); outline-offset:-2px; color: var(--blue); }
+    .hex-btn.gold     { background: var(--gold); color: var(--navy); }
+
+    /* ── Category pill ── */
+    .cat-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 99px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    }
+
+    /* ── Stage chip ── */
+    .stage-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      background: rgba(1,13,63,.85); border: 1px solid rgba(3,121,209,.45); color: var(--blue);
+      clip-path: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+    }
+    .stage-chip.safe { background: rgba(255,214,73,.08); border-color: rgba(255,214,73,.5); color: var(--gold); }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      padding: 10px 28px; border-radius: 99px;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px;
+      letter-spacing: .06em; z-index: 400;
+      transition: opacity .35s, bottom .35s; opacity: 0; pointer-events: none;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; bottom: 92px; }
+    #toast.correct-toast { background: rgba(34,197,94,.92); border: 1px solid rgba(34,197,94,.6); color: #dcfce7; }
+    #toast.wrong-toast   { background: rgba(239,68,68,.92); border: 1px solid rgba(239,68,68,.6); color: #fee2e2; }
+
+    /* ── Modals ── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,.75); backdrop-filter: blur(6px);
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(22px);} to{opacity:1;transform:translateY(0);} }
+    .fade-up { animation: fadeUp .5s ease forwards; }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-14px); }
+    }
+    .float-anim { animation: float 4s ease-in-out infinite; }
+
+    @keyframes confettiFall {
+      from { transform: translateY(-80px) rotate(0deg); opacity:1; }
+      to   { transform: translateY(110vh) rotate(720deg); opacity:0; }
+    }
+    .confetti-p { position:fixed; top:-20px; pointer-events:none; animation: confettiFall linear forwards; }
+
+    /* ── Orb glow blobs ── */
+    .orb {
+      position: fixed; border-radius: 50%;
+      pointer-events: none; z-index: -1; filter: blur(80px);
+    }
+
+    /* ── Play button ── */
+    .play-btn {
+      position: relative; display: inline-block;
+      background: transparent; border: none; cursor: pointer;
+      padding: 0;
+    }
+    .play-btn .ring {
+      position: absolute; inset: -4px; border-radius: 50%;
+      background: var(--gold); opacity: 0.5; filter: blur(12px);
+      transition: filter .3s, opacity .3s;
+    }
+    .play-btn:hover .ring { filter: blur(18px); opacity: .75; }
+    .play-btn .inner {
+      position: relative;
+      display: flex; align-items: center; gap: 12px;
+      background: var(--navy);
+      border: 2.5px solid var(--gold);
+      border-radius: 60px;
+      padding: 18px 52px;
+      transition: transform .2s;
+    }
+    .play-btn:hover .inner { transform: scale(1.04); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(3,121,209,.4); border-radius:99px; }
+  </style>
+</head>
+
+<body class="min-h-screen overflow-x-hidden bg-main">
+
+<!-- Ambient orbs -->
+<div class="orb" style="width:500px;height:500px;top:-150px;left:-100px;background:rgba(3,121,209,0.12);"></div>
+<div class="orb" style="width:400px;height:400px;bottom:-100px;right:-80px;background:rgba(255,214,73,0.07);"></div>
+<div class="fixed inset-0 z-[-1] grid-lines pointer-events-none"></div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     🏠 START SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-start" class="screen active flex-col items-center min-h-screen bg-main">
+
+  <header class="fixed top-0 w-full h-16 flex items-center justify-between px-6 z-50" style="background:rgba(1,13,63,0.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(3,121,209,0.25);">
+    <span class="sg font-black italic text-xl uppercase tracking-tight" style="color:var(--blue);">🎯 Domi-Pepi: El Desafío</span>
+    <button onclick="openLeaderboard()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold sg uppercase tracking-wider transition-all" style="color:var(--blue);border:1px solid rgba(3,121,209,0.3);background:rgba(3,121,209,0.1);" onmouseover="this.style.background='rgba(3,121,209,0.25)'" onmouseout="this.style.background='rgba(3,121,209,0.1)'">
+      <span class="material-symbols-outlined text-lg">leaderboard</span> Líderes
+    </button>
+  </header>
+
+  <main class="mt-20 mb-24 flex flex-col items-center text-center gap-10 w-full max-w-3xl px-5 py-10">
+
+    <!-- Hero title -->
+    <div class="flex flex-col items-center relative">
+      <div class="absolute -inset-16 pointer-events-none" style="background:radial-gradient(circle,rgba(3,121,209,0.18) 0%,transparent 70%);filter:blur(20px);"></div>
+      <span class="text-6xl float-anim mb-4 relative z-10">🏆</span>
+      <p class="sg uppercase tracking-[.28em] text-xs mb-3 relative z-10" style="color:var(--blue);">Seminario · Antiguo Testamento 2026</p>
+      <h1 class="sg font-black italic relative z-10" style="font-size:clamp(2.8rem,10vw,5.5rem);line-height:1;color:var(--gold);text-shadow:0 0 40px rgba(255,214,73,0.4),0 4px 20px rgba(0,0,0,0.5);">
+        ¿QUIÉN<br>QUIERE SER<br>ADOCTRINADO?
+      </h1>
+      <p class="sg uppercase tracking-[.22em] text-sm mt-4 relative z-10" style="color:var(--blue);">El Desafío Domi-Pepi</p>
+    </div>
+
+    <!-- Play button -->
+    <button class="play-btn" onclick="startGame()">
+      <div class="ring"></div>
+      <div class="inner">
+        <span class="sg font-black text-xl uppercase tracking-widest" style="color:var(--gold);text-shadow:0 0 10px rgba(255,214,73,0.7);">▶ JUGAR AHORA</span>
+      </div>
+    </button>
+
+    <!-- Feature cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+      <div class="glass rounded-2xl p-5 flex flex-col items-center gap-2">
+        <span class="text-4xl">🎯</span>
+        <p class="sg font-bold text-white text-sm uppercase tracking-wide">45+ Preguntas</p>
+        <p class="text-xs" style="color:var(--blue);">15 aleatorias cada partida</p>
+      </div>
+      <div class="glass rounded-2xl p-5 flex flex-col items-center gap-2">
+        <span class="text-4xl">⏱️</span>
+        <p class="sg font-bold text-white text-sm uppercase tracking-wide">30 Segundos</p>
+        <p class="text-xs" style="color:var(--blue);">Por pregunta</p>
+      </div>
+      <div class="glass rounded-2xl p-5 flex flex-col items-center gap-2">
+        <span class="text-4xl">❤️</span>
+        <p class="sg font-bold text-white text-sm uppercase tracking-wide">3 Vidas</p>
+        <p class="text-xs" style="color:var(--blue);">Puedes fallar 3 veces</p>
+      </div>
+      <div class="glass rounded-2xl p-5 flex flex-col items-center gap-2">
+        <span class="text-4xl">🃏</span>
+        <p class="sg font-bold text-white text-sm uppercase tracking-wide">3 Comodines</p>
+        <p class="text-xs" style="color:var(--blue);">50/50, Llamada, Público</p>
+      </div>
+    </div>
+
+    <!-- How to play -->
+    <div class="glass rounded-2xl p-7 w-full text-left">
+      <h2 class="sg font-bold text-white text-base uppercase tracking-widest mb-5 flex items-center gap-2">
+        <span class="text-xl">🕹️</span> Cómo Jugar
+      </h2>
+      <ul class="space-y-3 text-base" style="color:#94a3b8;">
+        <li class="flex items-start gap-3">
+          <span class="text-lg shrink-0">📖</span>
+          <span>Responde <strong class="text-white">15 preguntas</strong> sobre Moisés-Levítico, Para la Fortaleza y Técnicas de Estudio</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="text-lg shrink-0">❤️</span>
+          <span>Tienes <strong style="color:var(--red);">3 vidas</strong> — respuesta incorrecta o tiempo agotado = pierdes una vida</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="text-lg shrink-0">💰</span>
+          <span>Cada respuesta correcta te sube en la <strong class="text-white">escalera de premios</strong> hasta $1,000,000</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="text-lg shrink-0">🛡️</span>
+          <span><strong style="color:var(--gold);">Puntos seguros</strong> en las preguntas 5 y 10 — ese premio se garantiza aunque pierdas</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="text-lg shrink-0">🚪</span>
+          <span>Puedes <strong class="text-white">retirarte</strong> en cualquier momento y conservar lo ganado</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Categories -->
+    <div class="glass rounded-2xl p-6 w-full">
+      <h2 class="sg font-bold text-white text-base uppercase tracking-widest mb-4 flex items-center gap-2">
+        <span class="text-xl">📚</span> Categorías de Preguntas
+      </h2>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <div class="flex items-center gap-2 px-4 py-2 rounded-xl" style="background:rgba(3,121,209,0.15);border:1px solid rgba(3,121,209,0.3);">
+          <span class="text-lg">📜</span><span class="sg font-bold text-sm" style="color:var(--blue);">Moisés a Levítico</span><span class="sg text-xs ml-1 opacity-60" style="color:var(--blue);">30 pregs.</span>
+        </div>
+        <div class="flex items-center gap-2 px-4 py-2 rounded-xl" style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);">
+          <span class="text-lg">💪</span><span class="sg font-bold text-sm text-green-400">Para la Fortaleza</span><span class="sg text-xs ml-1 opacity-60 text-green-400">10 pregs.</span>
+        </div>
+        <div class="flex items-center gap-2 px-4 py-2 rounded-xl" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);">
+          <span class="text-lg">🔍</span><span class="sg font-bold text-sm text-amber-400">Técnicas de Estudio</span><span class="sg text-xs ml-1 opacity-60 text-amber-400">5 pregs.</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="fixed bottom-0 w-full py-3 text-center z-50" style="background:rgba(1,13,63,0.88);border-top:1px solid rgba(3,121,209,0.20);">
+    <p class="sg text-[10px] uppercase tracking-widest" style="color:rgba(3,121,209,0.6);">© 2026 Domi-Pepi Studios · Todos los derechos reservados</p>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     🎮 GAME SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-game" class="screen flex-col min-h-screen bg-main">
+
+  <!-- Top bar -->
+  <header class="fixed top-0 w-full h-[68px] flex items-center px-4 gap-3 z-50" style="background:rgba(1,13,63,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(3,121,209,0.22);">
+
+    <!-- Title (hidden on small screens) -->
+    <span class="sg font-black italic text-base uppercase tracking-tight hidden lg:block mr-2" style="color:var(--blue);">🎯 ¿Quién Quiere Ser Adoctrinado?</span>
+
+    <!-- Hearts -->
+    <div class="flex items-center gap-1.5 mr-2">
+      <span id="heart-1">❤️</span>
+      <span id="heart-2">❤️</span>
+      <span id="heart-3">❤️</span>
+    </div>
+
+    <!-- Divider -->
+    <div class="w-px h-8 hidden sm:block" style="background:rgba(3,121,209,0.3);"></div>
+
+    <!-- Lifelines -->
+    <div class="flex items-center gap-2">
+      <button id="ll-fifty" onclick="useLifeline('fifty')" class="ll-btn" title="50/50 — Elimina 2 opciones incorrectas">
+        <span class="sg font-black text-[10px] text-center leading-tight" style="color:var(--blue);">50<br>50</span>
+      </button>
+      <button id="ll-phone" onclick="useLifeline('phone')" class="ll-btn" title="📞 Llamada a un amigo">
+        <span class="material-symbols-outlined text-lg" style="color:var(--blue);">phone</span>
+      </button>
+      <button id="ll-audience" onclick="useLifeline('audience')" class="ll-btn gold-border" title="👥 Ayuda del público">
+        <span class="material-symbols-outlined text-lg" style="color:var(--gold);">groups</span>
+      </button>
+    </div>
+
+    <!-- Spacer -->
+    <div class="flex-1"></div>
+
+    <!-- Timer -->
+    <div id="timer-display" class="timer-ring">30</div>
+
+    <!-- Walk away -->
+    <button onclick="walkAway()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold sg uppercase tracking-wide ml-1 transition-all" style="color:rgba(3,121,209,0.7);border:1px solid rgba(3,121,209,0.2);background:rgba(3,121,209,0.06);" onmouseover="this.style.color='var(--gold)';this.style.borderColor='rgba(255,214,73,0.4)'" onmouseout="this.style.color='rgba(3,121,209,0.7)';this.style.borderColor='rgba(3,121,209,0.2)'">
+      <span class="material-symbols-outlined text-base">exit_to_app</span>
+      <span class="hidden sm:inline">Salir</span>
+    </button>
+  </header>
+
+  <!-- Main + sidebar -->
+  <div class="flex flex-1 mt-[68px] min-h-[calc(100vh-68px)]">
+
+    <!-- Question area -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 py-6 md:pr-64 gap-5">
+
+      <!-- Stage + safe + category -->
+      <div class="flex flex-wrap gap-2 justify-center">
+        <div class="stage-chip">
+          <span class="material-symbols-outlined" style="font-size:13px;">military_tech</span>
+          <span id="stage-label">ETAPA 1</span>
+        </div>
+        <div id="safe-badge" class="stage-chip safe hidden">
+          🛡️ PUNTO SEGURO
+        </div>
+        <div id="cat-badge" class="cat-pill" style="background:rgba(3,121,209,0.18);border:1px solid rgba(3,121,209,0.35);color:var(--blue);"></div>
+      </div>
+
+      <!-- Question card -->
+      <div class="w-full max-w-3xl fade-up">
+        <div class="glass rounded-2xl glow-blue p-1">
+          <div class="rounded-2xl p-7 md:p-10 text-center" style="background:rgba(1,13,63,0.75);">
+            <p id="q-number" class="sg text-xs uppercase tracking-widest mb-3" style="color:var(--blue);">Pregunta 1 de 15</p>
+            <h2 id="q-text" class="sg font-bold text-white leading-snug" style="font-size:clamp(1.15rem,2.5vw,1.55rem);text-shadow:0 2px 12px rgba(0,0,0,0.4);"></h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Answer buttons -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-3xl" id="answers-grid">
+        <button id="opt-A" class="ans-btn" onclick="selectAnswer('A')">
+          <div class="ans-bg"></div>
+          <div class="ans-content">
+            <span class="ans-letter">A</span>
+            <span class="ans-text" id="opt-A-txt"></span>
+          </div>
+        </button>
+        <button id="opt-B" class="ans-btn" onclick="selectAnswer('B')">
+          <div class="ans-bg"></div>
+          <div class="ans-content">
+            <span class="ans-letter">B</span>
+            <span class="ans-text" id="opt-B-txt"></span>
+          </div>
+        </button>
+        <button id="opt-C" class="ans-btn" onclick="selectAnswer('C')">
+          <div class="ans-bg"></div>
+          <div class="ans-content">
+            <span class="ans-letter">C</span>
+            <span class="ans-text" id="opt-C-txt"></span>
+          </div>
+        </button>
+        <button id="opt-D" class="ans-btn" onclick="selectAnswer('D')">
+          <div class="ans-bg"></div>
+          <div class="ans-content">
+            <span class="ans-letter">D</span>
+            <span class="ans-text" id="opt-D-txt"></span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Mobile prize pill -->
+      <div class="flex items-center gap-3 md:hidden">
+        <div class="flex items-center gap-2 px-4 py-2 rounded-full" style="background:rgba(1,13,63,0.8);border:1px solid rgba(255,214,73,0.35);">
+          <span>💰</span>
+          <span id="curr-prize-mobile" class="sg font-bold text-sm" style="color:var(--gold);">$0</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Prize Ladder Sidebar -->
+    <nav class="fixed right-0 top-[68px] h-[calc(100vh-68px)] w-60 flex flex-col z-40 hidden md:flex" style="background:rgba(1,13,63,0.90);backdrop-filter:blur(20px);border-left:1px solid rgba(3,121,209,0.18);">
+      <div class="px-4 py-3 flex items-center gap-2" style="border-bottom:1px solid rgba(3,121,209,0.18);">
+        <span>💰</span>
+        <h2 class="sg font-bold text-white text-xs uppercase tracking-widest">Escala de Premios</h2>
+      </div>
+      <div id="prize-ladder" class="flex flex-col-reverse gap-0.5 p-2 flex-1 overflow-y-auto"></div>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     💀 GAME OVER SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-gameover" class="screen flex-col items-center justify-center min-h-screen px-5 py-14 bg-main">
+  <main class="w-full max-w-2xl flex flex-col items-center gap-7 fade-up">
+
+    <div class="text-7xl">💀</div>
+    <h1 class="sg font-black text-white text-4xl uppercase text-center" style="text-shadow:0 0 30px rgba(239,68,68,0.4);">¡Fin del Juego!</h1>
+    <p id="go-lives-msg" class="text-base font-bold" style="color:var(--red);">¡Te quedaste sin vidas!</p>
+
+    <div class="w-full glass-gold rounded-2xl p-8 flex flex-col items-center text-center relative overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(circle at center,rgba(255,214,73,0.10),transparent 65%);"></div>
+      <p class="sg text-xs uppercase tracking-widest mb-2 relative z-10" style="color:var(--blue);">💰 Premio Final Ganado</p>
+      <div id="go-prize" class="sg font-black relative z-10 mb-1" style="font-size:clamp(2.5rem,10vw,4rem);color:var(--gold);text-shadow:0 0 20px rgba(255,214,73,0.5);">$0</div>
+      <p id="go-safenote" class="text-sm relative z-10" style="color:rgba(3,121,209,0.8);"></p>
+
+      <div class="w-full mt-5 pt-5 relative z-10 text-left" style="border-top:1px solid rgba(3,121,209,0.20);">
+        <h3 class="sg font-bold text-xs uppercase tracking-wider mb-4 flex items-center gap-2" style="color:var(--blue);">
+          ❓ La Última Pregunta Fallida
+        </h3>
+        <div class="rounded-xl p-5" style="background:rgba(0,0,0,0.3);border:1px solid rgba(3,121,209,0.22);">
+          <p id="go-question" class="text-white text-base leading-snug mb-4 sg font-semibold"></p>
+          <div id="go-answers" class="flex flex-col gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-4 flex-wrap justify-center">
+      <button onclick="startGame()" class="hex-btn primary">🔄 Intentar de Nuevo</button>
+      <button onclick="goHome()" class="hex-btn outlined">🏠 Inicio</button>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     🚪 WALK AWAY SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-walkaway" class="screen flex-col items-center justify-center min-h-screen px-5 bg-main">
+  <main class="w-full max-w-xl flex flex-col items-center text-center gap-7 fade-up">
+    <div class="text-7xl">🚪</div>
+    <h1 class="sg font-black text-white text-4xl uppercase">¡Te Retiraste!</h1>
+    <p class="text-lg" style="color:rgba(3,121,209,0.85);">Una decisión sabia. Te vas con tu premio garantizado.</p>
+    <div class="glass-gold rounded-2xl p-10 w-full">
+      <p class="sg text-xs uppercase tracking-widest mb-3" style="color:var(--blue);">💰 Premio Ganado</p>
+      <div id="wa-prize" class="sg font-black" style="font-size:clamp(3rem,12vw,5rem);color:var(--gold);text-shadow:0 0 20px rgba(255,214,73,0.5);">$0</div>
+    </div>
+    <div class="flex gap-4 flex-wrap justify-center">
+      <button onclick="startGame()" class="hex-btn gold">🔄 Jugar de Nuevo</button>
+      <button onclick="goHome()" class="hex-btn outlined">🏠 Inicio</button>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     🏆 WINNER SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-winner" class="screen flex-col items-center justify-center min-h-screen px-5 py-14 bg-main relative overflow-hidden">
+  <div id="confetti-box"></div>
+  <main class="w-full max-w-2xl flex flex-col items-center text-center gap-8 relative z-10 fade-up">
+    <div class="text-8xl float-anim">🏆</div>
+    <h1 class="sg font-black text-white uppercase leading-tight" style="font-size:clamp(2.5rem,8vw,4rem);text-shadow:0 0 40px rgba(255,214,73,0.3);">¡Eres el<br>Ganador! 🎉</h1>
+    <p class="text-lg max-w-md" style="color:rgba(3,121,209,0.85);">Respondiste correctamente las 15 preguntas. ¡Un verdadero experto en el Antiguo Testamento y Para la Fortaleza!</p>
+
+    <div class="w-full glass-gold rounded-2xl p-12 relative overflow-hidden glow-gold">
+      <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(circle at center,rgba(255,214,73,0.15) 0%,transparent 65%);filter:blur(30px);"></div>
+      <p class="sg text-xs uppercase tracking-widest mb-4 relative z-10" style="color:var(--gold);">🏆 Premio Mayor</p>
+      <div class="sg font-black relative z-10" style="font-size:clamp(3.5rem,12vw,6rem);color:var(--gold);line-height:1;text-shadow:0 0 30px rgba(255,214,73,0.6);">$1,000,000</div>
+    </div>
+
+    <div class="flex gap-4 flex-wrap justify-center">
+      <button onclick="startGame()" class="hex-btn gold">🔄 Jugar de Nuevo</button>
+      <button onclick="goHome()" class="hex-btn outlined">🏠 Inicio</button>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     🏅 LEADERBOARD MODAL
+═══════════════════════════════════════════════════════════ -->
+<div id="modal-leader" class="modal-backdrop hidden">
+  <div class="glass rounded-2xl p-7 w-full max-w-sm mx-5">
+    <h3 class="sg font-bold text-white text-lg uppercase tracking-wider mb-5 flex items-center gap-2">🏅 Tabla de Líderes</h3>
+    <div id="leader-list" class="flex flex-col gap-2 mb-5"></div>
+    <button onclick="closeModal('modal-leader')" class="w-full py-3 rounded-xl sg font-bold uppercase tracking-wider text-sm transition-all" style="background:var(--blue);color:var(--navy);" onmouseover="this.style.filter='brightness(1.1)'" onmouseout="this.style.filter=''">Cerrar</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     👥 AUDIENCE MODAL
+═══════════════════════════════════════════════════════════ -->
+<div id="modal-audience" class="modal-backdrop hidden">
+  <div class="glass rounded-2xl p-7 w-full max-w-md mx-5">
+    <h3 class="sg font-bold text-white text-lg uppercase tracking-wider mb-6 text-center">👥 El Público Dice…</h3>
+    <div id="audience-bars" class="flex items-end justify-around h-40 gap-3 mb-4"></div>
+    <div id="audience-labels" class="flex justify-around mb-5"></div>
+    <button onclick="closeModal('modal-audience')" class="w-full py-3 rounded-xl sg font-bold uppercase tracking-wider text-sm" style="background:var(--blue);color:var(--navy);">¡Gracias! 👍</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     📞 PHONE MODAL
+═══════════════════════════════════════════════════════════ -->
+<div id="modal-phone" class="modal-backdrop hidden">
+  <div class="glass rounded-2xl p-7 w-full max-w-md mx-5">
+    <div class="flex items-center gap-4 mb-5">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center text-4xl shrink-0" style="background:rgba(3,121,209,0.18);border:2px solid var(--blue);">👤</div>
+      <div class="text-left">
+        <p class="sg font-bold text-white text-lg">Tu amigo experto 📞</p>
+        <p class="sg text-xs uppercase tracking-wider" style="color:var(--blue);">Llamada de Apoyo · En línea</p>
+      </div>
+    </div>
+    <div class="rounded-xl p-5 mb-5" style="background:rgba(0,0,0,0.3);border:1px solid rgba(3,121,209,0.28);">
+      <p class="text-xs italic mb-2" style="color:var(--blue);">"Hola! Escucha bien, te cuento lo que sé…"</p>
+      <p id="phone-hint" class="text-white text-base leading-relaxed sg font-medium"></p>
+    </div>
+    <button onclick="closeModal('modal-phone')" class="w-full py-3 rounded-xl sg font-bold uppercase tracking-wider text-sm" style="background:var(--blue);color:var(--navy);">Gracias, adiós 👋</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     🧠 JAVASCRIPT
+═══════════════════════════════════════════════════════════ -->
+<script>
+// ─── QUESTION BANK ───────────────────────────────────────────
+const CAT_EMOJI = {
+  'Moisés-Levítico':    { emoji:'📜', color:'#0379d1', bg:'rgba(3,121,209,0.15)',   border:'rgba(3,121,209,0.35)'   },
+  'Para la Fortaleza':  { emoji:'💪', color:'#22c55e', bg:'rgba(34,197,94,0.12)',    border:'rgba(34,197,94,0.35)'   },
+  'Técnicas de Estudio':{ emoji:'🔍', color:'#f59e0b', bg:'rgba(245,158,11,0.12)',   border:'rgba(245,158,11,0.35)'  },
+};
+
+const BANK = [
+  // ── 📜 Moisés a Levítico ──
+  { cat:'Moisés-Levítico', q:'¿Qué principio aprendemos en Moisés 1:39 sobre la obra y la gloria de Dios?',
+    o:{A:'Su obra es crear planetas para Su propio beneficio.',
+       B:'Su propósito es llevar a cabo la inmortalidad y la vida eterna del hombre.',
+       C:'Él desea que todos seamos jueces en la vida venidera.',
+       D:'Su obra se limita a castigar a los desobedientes.'},
+    c:'B', ref:'Moisés 1:39' },
+
+  { cat:'Moisés-Levítico', q:'En el libro de Levítico, ¿cuál era el propósito principal de los diversos sacrificios?',
+    o:{A:'Alimentar a los levitas exclusivamente.',
+       B:'Establecer una dieta saludable para el pueblo.',
+       C:'Ayudar al pueblo a recordar a Jesucristo y ser un pueblo santo.',
+       D:'Demostrar la riqueza de cada tribu.'},
+    c:'C', ref:'Levítico' },
+
+  { cat:'Moisés-Levítico', q:"Frase Clave: 'Llevar a cabo la inmortalidad y la vida eterna del hombre'. ¿Cuál es la referencia?",
+    o:{A:'Abraham 3:22', B:'Moisés 7:18', C:'Moisés 1:39', D:'Génesis 1:26'},
+    c:'C', ref:'Moisés 1:39' },
+
+  { cat:'Moisés-Levítico', q:'¿Cómo resistió Moisés a Satanás según el relato en Moisés 1?',
+    o:{A:'Usando su propia fuerza física.',
+       B:'Invocando el nombre del Unigénito y recordando su identidad divina.',
+       C:'Ignorándolo por completo hasta que se fue.',
+       D:'Pidiendo ayuda al Faraón de Egipto.'},
+    c:'B', ref:'Moisés 1' },
+
+  { cat:'Moisés-Levítico', q:"De acuerdo con Abraham 3:22–23, los 'nobles y grandes' fueron:",
+    o:{A:'Ángeles que nunca tendrían cuerpo.',
+       B:'Elegidos y preordenados antes de que el mundo fuese.',
+       C:'Castigados por su rebelión.',
+       D:'Creados después de Adán.'},
+    c:'B', ref:'Abraham 3:22–23' },
+
+  { cat:'Moisés-Levítico', q:'¿Cuál es la frase clave para la referencia: Abraham 3:22–23?',
+    o:{A:"Como espíritus, ellos 'fueron organizados antes que existiera el mundo'.",
+       B:'El Señor llamó a su pueblo Sión.',
+       C:'Hagamos al hombre a nuestra imagen.',
+       D:'No es bueno que el hombre esté solo.'},
+    c:'A', ref:'Abraham 3:22–23' },
+
+  { cat:'Moisés-Levítico', q:'¿Qué simboliza el mandato de ofrecer a Isaac en sacrificio en Génesis 22?',
+    o:{A:'Que Dios aprueba sacrificios humanos.',
+       B:'El sacrificio del Padre Celestial de Su Hijo Unigénito.',
+       C:'Que Isaac no era el heredero prometido.',
+       D:'Una prueba de fuerza física para Abraham.'},
+    c:'B', ref:'Génesis 22' },
+
+  { cat:'Moisés-Levítico', q:'¿Cómo resistió José la tentación de la esposa de Potifar (Génesis 39)?',
+    o:{A:'Discutió con ella para convencerla.',
+       B:'Se quedó callado y cedió.',
+       C:'Huyó de la situación y se negó a pecar contra Dios.',
+       D:'Esperó a que Potifar regresara para quejarse.'},
+    c:'C', ref:'Génesis 39' },
+
+  { cat:'Moisés-Levítico', q:"Frase Clave: 'El Señor llamó a su pueblo Sión, porque eran de un solo corazón…'. ¿Cuál es la referencia?",
+    o:{A:'Génesis 12:1', B:'Moisés 1:39', C:'Éxodo 19:5', D:'Moisés 7:18'},
+    c:'D', ref:'Moisés 7:18' },
+
+  { cat:'Moisés-Levítico', q:'El propósito de las diez plagas en Egipto fue:',
+    o:{A:'Demostrar el poder de Jehová sobre los dioses falsos de Egipto.',
+       B:'Destruir a todos los egipcios sin excepción.',
+       C:'Probar que Moisés era un buen mago.',
+       D:'Castigar a los israelitas por su falta de fe.'},
+    c:'A', ref:'Éxodo 7–11' },
+
+  { cat:'Moisés-Levítico', q:'¿Qué resumen los Diez Mandamientos en Éxodo 20?',
+    o:{A:'Leyes sobre el comercio internacional.',
+       B:'El deber de amar a Dios y al prójimo.',
+       C:'Instrucciones para el ejército.',
+       D:'Recetas de cocina para el desierto.'},
+    c:'B', ref:'Éxodo 20' },
+
+  { cat:'Moisés-Levítico', q:"Indica la referencia para la frase: 'Creó Dios al hombre a su imagen'.",
+    o:{A:'Génesis 2:24', B:'Moisés 1:39', C:'Génesis 1:26–27', D:'Abraham 3:22'},
+    c:'C', ref:'Génesis 1:26–27' },
+
+  { cat:'Moisés-Levítico', q:'¿Qué aspecto del carácter de Dios se revela en Éxodo 34:6–7?',
+    o:{A:'Un Dios que no tiene sentimientos.',
+       B:'Un Dios vengativo que nunca perdona.',
+       C:'Un Dios misericordioso, piadoso y lento para la ira.',
+       D:'Un Dios que prefiere la ley sobre el amor.'},
+    c:'C', ref:'Éxodo 34:6–7' },
+
+  { cat:'Moisés-Levítico', q:"'Ser un pueblo santo' hoy significa:",
+    o:{A:'Vivir aislados en cuevas.',
+       B:'Esforzarse por vivir normas elevadas para ser como Cristo.',
+       C:'Vestir siempre de túnicas blancas.',
+       D:'No hablar con nadie fuera de nuestra fe.'},
+    c:'B', ref:'Levítico 19:2' },
+
+  { cat:'Moisés-Levítico', q:'¿Cuál es la frase clave para la referencia: Génesis 2:24?',
+    o:{A:"'Vio Dios que era bueno'.",
+       B:"'Llevar a cabo la inmortalidad'.",
+       C:"'Se unirá a su mujer, y serán una sola carne'.",
+       D:"'Hagamos al hombre a nuestra imagen'."},
+    c:'C', ref:'Génesis 2:24' },
+
+  { cat:'Moisés-Levítico', q:"La 'primogenitura' que Esaú vendió simbolizaba:",
+    o:{A:'Solo la herencia de dinero.',
+       B:'El derecho de liderar a la familia y las bendiciones del convenio.',
+       C:'El derecho a elegir qué comer primero.',
+       D:'El mando militar de las tribus.'},
+    c:'B', ref:'Génesis 25' },
+
+  { cat:'Moisés-Levítico', q:"El episodio del 'becerro de oro' nos enseña:",
+    o:{A:'Que el oro es malo.',
+       B:'Que es fácil perder de vista lo espiritual por gratificación inmediata.',
+       C:'Que Aarón era mejor profeta que Moisés.',
+       D:'Que Dios acepta cualquier forma de adoración.'},
+    c:'B', ref:'Éxodo 32' },
+
+  { cat:'Moisés-Levítico', q:"Frase Clave: '¿Cómo, pues, haría yo este gran mal, y pecaría contra Dios?'. ¿Cuál es la referencia?",
+    o:{A:'Génesis 39:9', B:'Éxodo 20:3', C:'Génesis 1:26', D:'Abraham 3:22'},
+    c:'A', ref:'Génesis 39:9' },
+
+  { cat:'Moisés-Levítico', q:'Las vestiduras sagradas del Sumo Sacerdote (Éxodo 28) simbolizaban:',
+    o:{A:'Su riqueza personal.',
+       B:'La santidad y autoridad para actuar en nombre de Jehová.',
+       C:'Que era un rey de Israel.',
+       D:'Ropa común para el desierto.'},
+    c:'B', ref:'Éxodo 28' },
+
+  { cat:'Moisés-Levítico', q:'La responsabilidad de la posteridad de Abraham es:',
+    o:{A:'Quedarse en un solo lugar.',
+       B:'Llevar el Evangelio y el Sacerdocio a todas las familias de la tierra.',
+       C:'Cobrar impuestos a las otras naciones.',
+       D:'No tener hijos.'},
+    c:'B', ref:'Génesis 12' },
+
+  { cat:'Moisés-Levítico', q:"Indica la referencia para la frase: 'Santificados seréis, porque santo soy yo…'.",
+    o:{A:'Éxodo 20:8', B:'Levítico 19:2', C:'Moisés 1:39', D:'Génesis 2:24'},
+    c:'B', ref:'Levítico 19:2' },
+
+  { cat:'Moisés-Levítico', q:'El Tabernáculo era:',
+    o:{A:'Una carpa para reuniones sociales.',
+       B:'Un templo portátil para que la presencia de Dios estuviera con ellos.',
+       C:'Un almacén de granos.',
+       D:'Una prisión para los egipcios.'},
+    c:'B', ref:'Éxodo 25–30' },
+
+  { cat:'Moisés-Levítico', q:'Moisés respondió al llamado de Dios inicialmente con:',
+    o:{A:'Gran confianza en su oratoria.',
+       B:'Humildad y duda sobre sus capacidades para hablar.',
+       C:'Orgullo por ser descendiente de esclavos.',
+       D:'Indiferencia total.'},
+    c:'B', ref:'Éxodo 3–4' },
+
+  { cat:'Moisés-Levítico', q:'¿Cuál es la frase clave para la referencia: Éxodo 19:5–6?',
+    o:{A:"'Honra a tu padre y a tu madre'.",
+       B:"'Me seréis un reino de sacerdotes y gente santa'.",
+       C:"'Amarás a tu prójimo'.",
+       D:"'En el principio creó Dios'."},
+    c:'B', ref:'Éxodo 19:5–6' },
+
+  { cat:'Moisés-Levítico', q:'El maná diario enseñó a Israel a:',
+    o:{A:'No trabajar.',
+       B:'Depender de Dios diariamente y confiar en Su provisión.',
+       C:'Guardar comida para un mes.',
+       D:'Ser expertos en panadería.'},
+    c:'B', ref:'Éxodo 16' },
+
+  { cat:'Moisés-Levítico', q:'Las genealogías en Génesis son importantes porque:',
+    o:{A:'Ayudan a recordar nombres difíciles.',
+       B:'Muestran el cumplimiento del convenio a través de las generaciones.',
+       C:'Sirven para contar la población de Egipto.',
+       D:'No tienen ninguna importancia espiritual.'},
+    c:'B', ref:'Génesis' },
+
+  { cat:'Moisés-Levítico', q:"Indica la referencia para la frase: 'Amarás a tu prójimo como a ti mismo'.",
+    o:{A:'Éxodo 20:13', B:'Levítico 19:18', C:'Génesis 12:3', D:'Moisés 7:18'},
+    c:'B', ref:'Levítico 19:18' },
+
+  { cat:'Moisés-Levítico', q:'Que el cordero pascual no tuviera huesos rotos simbolizaba:',
+    o:{A:'La salud de los animales.',
+       B:'La perfección de Jesucristo en la cruz.',
+       C:'La prisa por salir de Egipto.',
+       D:'Que era un animal joven.'},
+    c:'B', ref:'Éxodo 12' },
+
+  { cat:'Moisés-Levítico', q:'En Moisés 7, Dios llora porque:',
+    o:{A:'Ha perdido Su poder.',
+       B:'Sus hijos sufren por su maldad y falta de amor.',
+       C:'Está cansado de la creación.',
+       D:'Enoc se va al cielo.'},
+    c:'B', ref:'Moisés 7' },
+
+  { cat:'Moisés-Levítico', q:"Indica la referencia para la frase: 'Acuérdate del día del reposo para santificarlo'.",
+    o:{A:'Génesis 1:1', B:'Levítico 19:2', C:'Éxodo 20:8–11', D:'Moisés 1:39'},
+    c:'C', ref:'Éxodo 20:8–11' },
+
+  // ── 💪 Para la Fortaleza de la Juventud (3 opciones) ──
+  { cat:'Para la Fortaleza', q:"¿Cuál es el propósito principal de la guía 'Para la Fortaleza de la Juventud'?",
+    o:{A:"Dar una lista de reglas de 'sí' y 'no' para cada situación.",
+       B:'Conducirte hacia Jesucristo y ayudarte a tomar decisiones basadas en verdades eternas.',
+       C:'Establecer únicamente las normas de vestimenta para las actividades.'},
+    c:'B', ref:'Para la Fortaleza de la Juventud' },
+
+  { cat:'Para la Fortaleza', q:"Las secciones de la guía 'Para la Fortaleza de la Juventud' se dividen en:",
+    o:{A:'Historia, Mandamiento y Consecuencia.',
+       B:'Verdades eternas, Invitaciones y Bendiciones prometidas.',
+       C:'Reglas, Excepciones y Sugerencias.'},
+    c:'B', ref:'Para la Fortaleza de la Juventud' },
+
+  { cat:'Para la Fortaleza', q:'Al elegir música o películas, ¿qué pregunta es fundamental según la guía?',
+    o:{A:'¿Es este contenido popular actualmente?',
+       B:'¿Cómo me hace sentir esto y me invita a tener buenos pensamientos?',
+       C:'¿Qué dirían mis amigos si no veo esto?'},
+    c:'B', ref:'Para la Fortaleza de la Juventud' },
+
+  { cat:'Para la Fortaleza', q:'¿Qué papel tiene el arrepentimiento en nuestras decisiones diarias?',
+    o:{A:'Es un castigo que debemos tratar de evitar.',
+       B:'Es el proceso mediante el cual el Salvador nos fortalece y nos libera.',
+       C:'Es un último recurso solo para pecados muy graves.'},
+    c:'B', ref:'Para la Fortaleza de la Juventud' },
+
+  { cat:'Para la Fortaleza', q:'Sobre el cuerpo físico, ¿cuál es la verdad eterna principal según la guía?',
+    o:{A:'El cuerpo es solo una herramienta temporal sin importancia espiritual.',
+       B:'Tu cuerpo es sagrado, un don de Dios, y debe ser tratado con respeto.',
+       C:'Lo más importante es seguir los estándares de belleza actuales.'},
+    c:'B', ref:'Para la Fortaleza de la Juventud' },
+
+  { cat:'Para la Fortaleza', q:'¿Qué significa caminar en la luz de Dios respecto a los demás, según la guía?',
+    o:{A:'Tratar a todos con el amor y la compasión de Jesucristo.',
+       B:'Alejarse de quienes piensan diferente a nosotros.',
+       C:'Buscar solo amistades que nos den beneficios materiales.'},
+    c:'A', ref:'Para la Fortaleza de la Juventud' },
+
+  { cat:'Para la Fortaleza', q:'¿Qué se promete a quienes buscan al Señor en sus decisiones?',
+    o:{A:'Una vida sin ningún tipo de desafío o tristeza.',
+       B:'La guía constante del Espíritu Santo y fortaleza espiritual.',
+       C:'Que no tendrán que esforzarse por aprender cosas nuevas.'},
+    c:'B', ref:'Para la Fortaleza de la Juventud' },
+
+  { cat:'Para la Fortaleza', q:'¿Cómo debe ser nuestro lenguaje según la guía?',
+    o:{A:'Debe ser igual al lenguaje que escuchamos en la calle para encajar.',
+       B:'Debe edificar, animar y honrar a Dios y a los que nos rodean.',
+       C:'No importa cómo hablemos mientras nuestras acciones sean buenas.'},
+    c:'B', ref:'Para la Fortaleza de la Juventud' },
+
+  { cat:'Para la Fortaleza', q:'¿Por qué es importante el aprendizaje y la educación según la guía?',
+    o:{A:'Es parte de tu progreso eterno y te ayuda a servir mejor a Dios.',
+       B:'Es solo un requisito legal que hay que cumplir rápido.',
+       C:'Para ser más importante que los demás en la sociedad.'},
+    c:'A', ref:'Para la Fortaleza de la Juventud' },
+
+  { cat:'Para la Fortaleza', q:"¿Cuál es el mensaje central del título 'Jesucristo es la fortaleza'?",
+    o:{A:'Que Él hace todo y nosotros no tenemos que elegir nada.',
+       B:'Que a través de Su gracia y ejemplo, recibimos el poder para elegir el bien.',
+       C:'Que solo los jóvenes perfectos pueden acercarse a Él.'},
+    c:'B', ref:'Para la Fortaleza de la Juventud' },
+
+  // ── 🔍 Técnicas de Estudio (4 opciones) ──
+  { cat:'Técnicas de Estudio', q:"Si no entiendes por qué el autor usa una metáfora específica, ¿qué acción corresponde a la técnica 'Entender el contexto'?",
+    o:{A:'Investigar quién escribió el libro, a quién se dirigía y qué estaba sucediendo en ese momento.',
+       B:'Memorizar el versículo palabra por palabra para que el significado aparezca después.',
+       C:'Saltar el pasaje y buscar uno que sea más fácil de entender de inmediato.',
+       D:'Escribir el versículo en un diario de estudio sin analizarlo.'},
+    c:'A', ref:'Técnicas de Estudio – Contexto' },
+
+  { cat:'Técnicas de Estudio', q:"Al utilizar la técnica 'Identificar verdades', ¿qué pregunta es más útil después de leer un relato?",
+    o:{A:'¿Cuántos versículos tiene este capítulo?',
+       B:'¿Cuál es el mensaje central o el principio que el Señor desea que aprenda de este relato?',
+       C:'¿En qué año exacto ocurrió este evento según el calendario moderno?',
+       D:'¿Qué palabras empiezan con la misma letra en este párrafo?'},
+    c:'B', ref:'Técnicas de Estudio – Identificar verdades' },
+
+  { cat:'Técnicas de Estudio', q:"Estás estudiando David y Goliat. Para aplicar la técnica 'Visualizar', ¿qué deberías hacer?",
+    o:{A:'Hacer un esquema de la genealogía de David hasta Adán.',
+       B:'Imaginar los sonidos del campo de batalla, el tamaño de la armadura y los sentimientos de temor de los soldados.',
+       C:"Contar cuántas veces aparece la palabra 'piedra' en el texto.",
+       D:"Buscar el significado de la palabra 'filisteo' en un diccionario bíblico."},
+    c:'B', ref:'Técnicas de Estudio – Visualizar' },
+
+  { cat:'Técnicas de Estudio', q:"La técnica 'Cruzar referencias' (vincular pasajes) es más efectiva cuando se utiliza para:",
+    o:{A:'Encontrar otros pasajes que aclaren, confirmen o amplíen el significado de lo que estás leyendo.',
+       B:'Leer las Escrituras lo más rápido posible para terminar el objetivo del año.',
+       C:'Asegurarse de que solo se lee un libro de las Escrituras a la vez sin distracciones.',
+       D:'Subrayar todos los nombres propios en rojo.'},
+    c:'A', ref:'Técnicas de Estudio – Cruzar referencias' },
+
+  { cat:'Técnicas de Estudio', q:"Para que el estudio de las Escrituras sea transformador, la técnica 'Aplicar' requiere que tú:",
+    o:{A:'Memorices el orden de todos los profetas del Antiguo Testamento.',
+       B:'Identifiques cómo puedes actuar de acuerdo con las verdades aprendidas para mejorar tu vida.',
+       C:'Solo leas las Escrituras cuando tengas un problema muy grave.',
+       D:'Expliques a los demás lo que ellos están haciendo mal basándote en lo que leíste.'},
+    c:'B', ref:'Técnicas de Estudio – Aplicar' },
+];
+
+// ─── CONSTANTS ───────────────────────────────────────────────
+const PRIZES = ['$100','$200','$300','$500','$1,000','$2,000','$4,000','$8,000','$16,000','$32,000','$64,000','$125,000','$250,000','$500,000','$1,000,000'];
+const SAFE_IDX = [4, 9];
+const MAX_LIVES = 3;
+
+// ─── STATE ───────────────────────────────────────────────────
+let gameQs=[], curQ=0, timerID=null, timeLeft=30;
+let lifeUsed={}, safeBank='$0', curPrize='$0';
+let lastFail=null, answered=false, lives=MAX_LIVES;
+let scores = JSON.parse(localStorage.getItem('dp-scores3') || '[]');
+
+// ─── SHUFFLE ─────────────────────────────────────────────────
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=0|Math.random()*(i+1);[b[i],b[j]]=[b[j],b[i]];} return b; };
+
+// ─── SCREENS ─────────────────────────────────────────────────
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+id).classList.add('active'); }
+function goHome(){ stopTimer(); showScreen('start'); }
+
+// ─── MODALS ──────────────────────────────────────────────────
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+
+// ─── TOAST ───────────────────────────────────────────────────
+let toastTmr=null;
+function showToast(msg, type='wrong'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='';
+  t.classList.add(type==='correct'?'correct-toast':'wrong-toast');
+  t.classList.add('show');
+  clearTimeout(toastTmr);
+  toastTmr=setTimeout(()=>t.classList.remove('show','correct-toast','wrong-toast'),2300);
+}
+
+// ─── HEARTS ──────────────────────────────────────────────────
+function updateHearts(){
+  for(let i=1;i<=MAX_LIVES;i++){
+    const h=document.getElementById('heart-'+i);
+    if(i<=lives){ h.textContent='❤️'; h.classList.remove('lost','breaking'); h.style.filter='drop-shadow(0 0 6px rgba(239,68,68,0.6))'; h.style.fontSize='26px'; }
+    else if(!h.classList.contains('lost')){
+      h.textContent='🖤';
+      h.classList.add('breaking');
+      setTimeout(()=>{ h.classList.remove('breaking'); h.classList.add('lost'); h.style.fontSize='20px'; },450);
+    }
+  }
+}
+
+// ─── LEADERBOARD ─────────────────────────────────────────────
+function openLeaderboard(){
+  const list=document.getElementById('leader-list');
+  const top=[...scores].sort((a,b)=>b.val-a.val).slice(0,8);
+  const medals=['🥇','🥈','🥉'];
+  if(!top.length){
+    list.innerHTML='<p style="color:rgba(3,121,209,0.7);text-align:center;padding:16px 0;font-family:\'Space Grotesk\',sans-serif;font-size:14px;">¡Sé el primero en completar el desafío! 🏆</p>';
+  } else {
+    list.innerHTML=top.map((s,i)=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;background:rgba(1,13,63,0.7);border:1px solid rgba(3,121,209,0.2);gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:18px;">${medals[i]||'·'}</span>
+          <div>
+            <p style="font-family:'Space Grotesk';font-weight:800;color:white;font-size:13px;text-transform:uppercase;margin:0;">${s.name}</p>
+            <p style="font-family:'Space Grotesk';color:rgba(3,121,209,0.7);font-size:10px;text-transform:uppercase;letter-spacing:.05em;margin:0;">${s.cat||'General'}</p>
+          </div>
+        </div>
+        <span style="font-family:'Space Grotesk';font-weight:800;color:#ffd649;font-size:13px;">${s.prize}</span>
+      </div>`).join('');
+  }
+  openModal('modal-leader');
+}
+
+function saveScore(prize,val){
+  const name=prompt('🏆 ¡Introduce tu nombre para el marcador!','Jugador')||'Jugador';
+  scores.push({name:name.trim().toUpperCase().slice(0,12),prize,val,cat:'General'});
+  scores.sort((a,b)=>b.val-a.val);
+  scores=scores.slice(0,20);
+  localStorage.setItem('dp-scores3',JSON.stringify(scores));
+}
+
+// ─── GAME INIT ───────────────────────────────────────────────
+function startGame(){
+  gameQs=shuffle(BANK).slice(0,15);
+  curQ=0; safeBank='$0'; curPrize='$0'; lastFail=null; answered=false; lives=MAX_LIVES;
+  lifeUsed={fifty:false,phone:false,audience:false};
+  ['fifty','phone','audience'].forEach(l=>document.getElementById('ll-'+l).classList.remove('used'));
+  // reset hearts
+  for(let i=1;i<=MAX_LIVES;i++){
+    const h=document.getElementById('heart-'+i);
+    h.textContent='❤️'; h.className='heart'; h.style.filter='drop-shadow(0 0 6px rgba(239,68,68,0.6))'; h.style.fontSize='26px';
+  }
+  buildLadder();
+  showScreen('game');
+  loadQ();
+}
+
+// ─── PRIZE LADDER ────────────────────────────────────────────
+function buildLadder(){
+  const el=document.getElementById('prize-ladder');
+  el.innerHTML='';
+  PRIZES.forEach((p,i)=>{
+    const row=document.createElement('div');
+    row.id='pr-'+i;
+    row.className='prize-row future'+(SAFE_IDX.includes(i)?' milestone-mark':'');
+    const icon=SAFE_IDX.includes(i)?'🛡️':'💎';
+    row.innerHTML=`<div style="display:flex;align-items:center;gap:6px;"><span>${icon}</span><span>${i+1}</span></div><span>${p}</span>`;
+    el.appendChild(row);
+  });
+  updateLadder();
+}
+
+function updateLadder(){
+  PRIZES.forEach((_,i)=>{
+    const el=document.getElementById('pr-'+i);
+    if(!el)return;
+    el.className='prize-row'+(SAFE_IDX.includes(i)?' milestone-mark':'');
+    if(i===curQ)      el.classList.add('now');
+    else if(i<curQ)   el.classList.add('past');
+    else              el.classList.add('future');
+  });
+  document.getElementById('curr-prize-mobile').textContent=curQ>0?PRIZES[curQ-1]:'$0';
+}
+
+// ─── LOAD QUESTION ───────────────────────────────────────────
+function loadQ(){
+  answered=false;
+  const q=gameQs[curQ];
+
+  document.getElementById('q-number').textContent=`Pregunta ${curQ+1} de 15`;
+  document.getElementById('stage-label').textContent=`ETAPA ${curQ+1}`;
+  document.getElementById('q-text').textContent=q.q;
+
+  // Category badge
+  const ci=CAT_EMOJI[q.cat]||{emoji:'📝',color:'#0379d1',bg:'rgba(3,121,209,0.15)',border:'rgba(3,121,209,0.35)'};
+  const catEl=document.getElementById('cat-badge');
+  catEl.textContent=ci.emoji+' '+q.cat;
+  catEl.style.cssText=`background:${ci.bg};border:1px solid ${ci.border};color:${ci.color};display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;`;
+
+  // Safe badge
+  SAFE_IDX.includes(curQ)?document.getElementById('safe-badge').classList.remove('hidden'):document.getElementById('safe-badge').classList.add('hidden');
+
+  // Options
+  const hasD=!!q.o.D;
+  ['A','B','C','D'].forEach(l=>{
+    const btn=document.getElementById('opt-'+l);
+    const txt=document.getElementById('opt-'+l+'-txt');
+    btn.className='ans-btn';
+    btn.disabled=false;
+    btn.onclick=()=>selectAnswer(l);
+    if(l==='D'&&!hasD){ btn.classList.add('hidden-opt'); }
+    else { btn.classList.remove('hidden-opt'); txt.textContent=q.o[l]||''; }
+  });
+
+  updateLadder();
+  startTimer();
+}
+
+// ─── TIMER ───────────────────────────────────────────────────
+function startTimer(){ stopTimer(); timeLeft=30; renderTimer(); timerID=setInterval(()=>{ timeLeft--; renderTimer(); if(timeLeft<=0){stopTimer();onTimeUp();} },1000); }
+function stopTimer(){ clearInterval(timerID); timerID=null; }
+function renderTimer(){
+  const el=document.getElementById('timer-display');
+  el.textContent=timeLeft; el.className='timer-ring';
+  if(timeLeft<=5)el.classList.add('danger');
+  else if(timeLeft<=10)el.classList.add('warn');
+}
+function onTimeUp(){
+  const q=gameQs[curQ]; lastFail={q,chosen:null};
+  document.getElementById('opt-'+q.c).classList.add('correct');
+  ['A','B','C','D'].forEach(l=>document.getElementById('opt-'+l).disabled=true);
+  loseLife('⏱️ ¡Tiempo agotado! −1 vida');
+}
+
+// ─── LOSE LIFE ───────────────────────────────────────────────
+function loseLife(msg){
+  lives=Math.max(0,lives-1);
+  updateHearts();
+  showToast(msg,'wrong');
+  setTimeout(()=>{ if(lives<=0){ doGameOver(); } else { curQ++; if(curQ>=15){doWinner();}else{loadQ();} } },2100);
+}
+
+// ─── SELECT ANSWER ───────────────────────────────────────────
+function selectAnswer(letter){
+  if(answered)return; answered=true; stopTimer();
+  const q=gameQs[curQ];
+  const btn=document.getElementById('opt-'+letter);
+  btn.classList.add('selected');
+  ['A','B','C','D'].forEach(l=>document.getElementById('opt-'+l).disabled=true);
+
+  setTimeout(()=>{
+    btn.classList.remove('selected');
+    if(letter===q.c){
+      btn.classList.add('correct');
+      curPrize=PRIZES[curQ];
+      if(SAFE_IDX.includes(curQ)) safeBank=PRIZES[curQ];
+      showToast('✅ ¡Correcto! +'+PRIZES[curQ],'correct');
+      setTimeout(()=>{ curQ++; if(curQ>=15){doWinner();}else{loadQ();} },1700);
+    } else {
+      btn.classList.add('wrong');
+      document.getElementById('opt-'+q.c).classList.add('correct');
+      lastFail={q,chosen:letter};
+      loseLife('❌ ¡Incorrecto! −1 vida');
+    }
+  },1300);
+}
+
+// ─── WALK AWAY ───────────────────────────────────────────────
+function walkAway(){
+  stopTimer();
+  const prize=curPrize!=='$0'?curPrize:safeBank;
+  document.getElementById('wa-prize').textContent=prize||'$0';
+  if(prizeVal(prize)>0)saveScore(prize,prizeVal(prize));
+  showScreen('walkaway');
+}
+
+// ─── GAME OVER ───────────────────────────────────────────────
+function doGameOver(){
+  stopTimer();
+  const prize=safeBank||'$0';
+  document.getElementById('go-prize').textContent=prize;
+  document.getElementById('go-lives-msg').textContent='¡Te quedaste sin las 3 vidas! 💔';
+  document.getElementById('go-safenote').textContent=prize!=='$0'?'🛡️ Conservas el premio del punto seguro: '+prize:'💡 Inténtalo de nuevo para ganar tu primer premio.';
+
+  if(lastFail){
+    const{q,chosen}=lastFail;
+    document.getElementById('go-question').textContent=q.q;
+    const c=document.getElementById('go-answers'); c.innerHTML='';
+    ['A','B','C','D'].forEach(l=>{
+      if(!q.o[l])return;
+      const isC=l===q.c, isW=l===chosen&&!isC;
+      const div=document.createElement('div');
+      div.style.cssText=`display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:10px;
+        background:${isC?'rgba(34,197,94,0.12)':isW?'rgba(239,68,68,0.10)':'rgba(1,13,63,0.5)'};
+        border:1px solid ${isC?'rgba(34,197,94,0.5)':isW?'rgba(239,68,68,0.4)':'rgba(3,121,209,0.15)'};`;
+      div.innerHTML=`
+        <span style="font-family:'Space Grotesk';font-weight:900;font-size:16px;color:${isC?'#22c55e':isW?'#ef4444':'rgba(3,121,209,0.45)'};flex-shrink:0;margin-top:1px;">${l}</span>
+        <span style="font-family:'Space Grotesk';font-size:14px;font-weight:600;color:${isC?'#86efac':isW?'#fca5a5':'rgba(148,163,184,0.45)'};flex:1;text-decoration:${isW?'line-through':'none'};">${q.o[l]}</span>
+        <span style="flex-shrink:0;font-size:18px;">${isC?'✅':isW?'❌':''}</span>`;
+      c.appendChild(div);
+    });
+  }
+  if(prizeVal(prize)>0)saveScore(prize,prizeVal(prize));
+  showScreen('gameover');
+}
+
+// ─── WINNER ──────────────────────────────────────────────────
+function doWinner(){ stopTimer(); saveScore('$1,000,000',1000000); showScreen('winner'); launchConfetti(); }
+
+// ─── LIFELINES ───────────────────────────────────────────────
+function useLifeline(type){
+  if(lifeUsed[type]||answered)return;
+  lifeUsed[type]=true;
+  document.getElementById('ll-'+type).classList.add('used');
+  const q=gameQs[curQ];
+
+  if(type==='fifty'){
+    const wrongs=shuffle(['A','B','C','D'].filter(l=>l!==q.c&&q.o[l]));
+    wrongs.slice(0,2).forEach(l=>document.getElementById('opt-'+l).classList.add('gone'));
+
+  } else if(type==='phone'){
+    const letter=Math.random()<0.82?q.c:shuffle(['A','B','C','D'].filter(l=>l!==q.c&&q.o[l]))[0];
+    const msgs=[
+      `No estoy 100% seguro, pero yo diría que es la opción ${letter}. Lo vi en el manual. ¡Suerte! 🤞`,
+      `Me inclino por la opción ${letter}. Lo estudié hace poco. ¡Tú puedes! 💪`,
+      `Yo elegiría ${letter}, aunque puede que me equivoque. ¡Confía en ti! 😊`
+    ];
+    document.getElementById('phone-hint').textContent=msgs[0|Math.random()*msgs.length];
+    openModal('modal-phone');
+
+  } else { showAudience(q); }
+}
+
+function showAudience(q){
+  const letters=['A','B','C','D'].filter(l=>q.o[l]);
+  const ci=letters.indexOf(q.c);
+  let pcts=letters.map(()=>0);
+  pcts[ci]=55+Math.floor(Math.random()*25);
+  let rem=100-pcts[ci];
+  letters.forEach((_,i)=>{ if(i!==ci){const s=Math.min(Math.floor(Math.random()*(rem/2+5)),rem);pcts[i]=s;rem-=s;} });
+  const extra=100-pcts.reduce((a,b)=>a+b,0);
+  const fi=letters.findIndex((_,i)=>i!==ci); if(fi>=0)pcts[fi]+=extra;
+
+  const barsEl=document.getElementById('audience-bars'), labsEl=document.getElementById('audience-labels');
+  barsEl.innerHTML=''; labsEl.innerHTML='';
+  letters.forEach((l,i)=>{
+    const isC=l===q.c;
+    const bar=document.createElement('div');
+    bar.style.cssText='display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;';
+    bar.innerHTML=`<span style="font-family:'Space Grotesk';font-size:12px;font-weight:800;color:${isC?'#ffd649':'#e2e8f0'};">${pcts[i]}%</span>
+      <div style="width:100%;border-radius:6px 6px 0 0;height:${Math.max(pcts[i]*1.4,5)}px;background:${isC?'linear-gradient(to top,#ffd649,#ffed9a)':'linear-gradient(to top,#0379d1,#60a5fa)'};transition:height .7s ease;"></div>`;
+    barsEl.appendChild(bar);
+    const lab=document.createElement('div'); lab.style.cssText='flex:1;text-align:center;';
+    lab.innerHTML=`<span style="font-family:'Space Grotesk';font-weight:800;font-size:15px;color:${isC?'#ffd649':'#0379d1'}">${l}</span>`;
+    labsEl.appendChild(lab);
+  });
+  openModal('modal-audience');
+}
+
+// ─── CONFETTI ────────────────────────────────────────────────
+function launchConfetti(){
+  const box=document.getElementById('confetti-box'); box.innerHTML='';
+  const cols=['#ffd649','#0379d1','#ffffff','#ff6b6b','#51cf66','#f59e0b','#a78bfa'];
+  const shapes=['50%','3px','0'];
+  for(let i=0;i<100;i++){
+    const p=document.createElement('div'); const sz=7+Math.random()*10;
+    p.className='confetti-p';
+    p.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;
+      background:${cols[0|Math.random()*cols.length]};
+      border-radius:${shapes[0|Math.random()*shapes.length]};
+      animation-duration:${2.4+Math.random()*3}s;
+      animation-delay:${Math.random()*2}s;`;
+    box.appendChild(p);
+  }
+}
+
+// ─── UTILITY ─────────────────────────────────────────────────
+function prizeVal(s){ return parseInt((s||'').replace(/[$,]/g,''))||0; }
+</script>
+</body>
+</html>
